@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparative World Religions &amp; Traditions Explorer</title>
+    <style>
+        :root {
+            --bg: #f4f1ea;
+            --surface: #ffffff;
+            --ink: #1e293b;
+            --muted: #52606d;
+            --accent: #1e3a5f;
+            --accent-soft: #e6eef8;
+            --border: #d9e2ec;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--accent);
+            color: #ffffff;
+            padding: 24px 20px;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .top-links a {
+            color: #dbeafe;
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 16px;
+            font-size: 0.95rem;
+        }
+
+        .top-links a:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            margin: 10px 0 6px;
+            font-size: 1.9rem;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #e2e8f0;
+        }
+
+        .controls {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 24px auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            border: 1px solid var(--accent);
+            background: var(--surface);
+            color: var(--accent);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button.active, button:hover {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .card h2 {
+            margin: 4px 0 8px;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .quiz-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 40px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="top-links">
+                <a href="scratch.html">&larr; Back to Scratch Page</a>
+                <a href="index.html">Professional Home</a>
+            </div>
+            <h1>Comparative World Religions &amp; Traditions Explorer</h1>
+            <p class="subtitle">Explore shared themes, distinct beliefs, and practices across major religious traditions.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="controls" aria-label="Filter traditions">
+            <div class="filter-group" id="themeButtons">
+                <button class="active" data-theme="All">All Themes</button>
+                <button data-theme="Service & Ethics">Service &amp; Ethics</button>
+                <button data-theme="Sacred Texts & Worship">Sacred Texts &amp; Worship</button>
+                <button data-theme="Meaning & Afterlife">Meaning &amp; Afterlife</button>
+            </div>
+            <input type="search" id="searchInput" placeholder="Search tradition or keyword..." aria-label="Search traditions" style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; min-width: 220px;">
+        </section>
+
+        <section class="grid" id="cardsGrid" aria-live="polite"></section>
+
+        <section class="quiz-box" id="quizSection">
+            <h2>Quick Comparison Check</h2>
+            <p id="quizPrompt" aria-live="polite"></p>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="feedback" id="quizFeedback"></div>
+            <p style="margin-bottom: 0; color: var(--muted);">Score: <span id="scoreDisplay">0</span> / <span id="totalAnswered">0</span></p>
+        </section>
+    </main>
+
+    <script>
+        const traditions = [
+            {
+                name: "The Church of Jesus Christ of Latter-day Saints",
+                theme: "Service & Ethics",
+                summary: "Centers on faith in Jesus Christ, covenant community, service, family, and modern and biblical scripture.",
+                practice: "Weekly sacrament worship, scripture study, community service, and global humanitarian/missionary efforts."
+            },
+            {
+                name: "Christianity",
+                theme: "Meaning & Afterlife",
+                summary: "Focuses on the life, teachings, death, and resurrection of Jesus Christ and grace through faith.",
+                practice: "Prayer, church community, scripture (the Bible), and acts of charity and justice."
+            },
+            {
+                name: "Judaism",
+                theme: "Sacred Texts & Worship",
+                summary: "Rooted in covenant, ethical living, and sacred study anchored in the Hebrew Bible (Tanakh) and rabbinic tradition.",
+                practice: "Sabbath observance, prayer, study, holidays, and care for community and neighbor."
+            },
+            {
+                name: "Islam",
+                theme: "Service & Ethics",
+                summary: "Centers on monotheism (devotion to one God, Allah), submission to God's will, and communal responsibility.",
+                practice: "Daily prayer, fasting (such as Ramadan), charity/almsgiving (Zakat), pilgrimage, and study of the Qur'an."
+            },
+            {
+                name: "Buddhism",
+                theme: "Meaning & Afterlife",
+                summary: "Explores the causes of human suffering and the path toward awakening, compassion, and liberation.",
+                practice: "Meditation, mindfulness, ethical conduct, and cultivating wisdom and compassion."
+            },
+            {
+                name: "Hinduism",
+                theme: "Sacred Texts & Worship",
+                summary: "Encompasses diverse traditions examining dharma (duty/right living), karma, devotion, and spiritual liberation.",
+                practice: "Devotional worship (puja), yoga/meditation, sacred texts, festivals, and family/community duties."
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: "Which approach describes comparative religion best?",
+                options: [
+                    "Examining both similarities and differences across beliefs, practices, and communities",
+                    "Assuming every tradition has identical teachings on every topic",
+                    "Ignoring daily practices and focusing only on building dates"
+                ],
+                correct: 0,
+                explanation: "Comparative study looks closely at both shared ethical concerns (like compassion or service) and real doctrinal or historical differences."
+            },
+            {
+                question: "How do traditions often differ around questions of meaning, destiny, or afterlife?",
+                options: [
+                    "All traditions teach the exact same view of rebirth and judgment",
+                    "Views vary widely—including resurrection/judgment, rebirth and karma, or liberation/nirvana",
+                    "No religious traditions address ethics or human suffering"
+                ],
+                correct: 1,
+                explanation: "While many traditions emphasize ethical living and care for others, their accounts of ultimate reality, suffering, and the afterlife differ significantly."
+            },
+            {
+                question: "What is a key difference between Latter-day Saint beliefs and other Christian traditions?",
+                options: [
+                    "Latter-day Saints reject the Bible and use only the Book of Mormon",
+                    "Latter-day Saints accept additional scripture, including the Book of Mormon, alongside the Bible",
+                    "Latter-day Saints view Jesus Christ only as a prophet, not as the Son of God"
+                ],
+                correct: 1,
+                explanation: "While Latter-day Saints share core Christian beliefs, they also accept additional scripture and modern revelation, which distinguishes them from many other Christian denominations."
+            },
+            {
+                question: "Which statement best describes service and ethics across religious traditions?",
+                options: [
+                    "Many traditions encourage compassion and care for others, though their teachings and practices differ",
+                    "Every tradition teaches identical rules and practices for serving others",
+                    "Ethical conduct is important only in traditions with one sacred text"
+                ],
+                correct: 0,
+                explanation: "Compassion and care for others are common themes, but traditions express and practice these values in different ways."
+            },
+            {
+                question: "Which statement about sacred texts and worship practices is accurate?",
+                options: [
+                    "All religious traditions use the same sacred texts and worship rituals",
+                    "Islam's Qur'an and Judaism's Sabbath observance are examples of distinct texts and practices",
+                    "Religious traditions do not include regular worship or study"
+                ],
+                correct: 1,
+                explanation: "Traditions have distinct texts and practices; for example, the Qur'an is central in Islam, while Sabbath observance and study are important in Judaism."
+            }
+        ];
+
+        let activeTheme = "All";
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = 0;
+
+        const cardsGrid = document.getElementById("cardsGrid");
+        const searchInput = document.getElementById("searchInput");
+
+        function renderCards() {
+            const query = searchInput.value.trim().toLowerCase();
+            const filtered = traditions.filter(item => {
+                const matchesTheme = activeTheme === "All" || item.theme === activeTheme;
+                const matchesSearch = !query ||
+                    item.name.toLowerCase().includes(query) ||
+                    item.summary.toLowerCase().includes(query) ||
+                    item.practice.toLowerCase().includes(query);
+                return matchesTheme && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                cardsGrid.innerHTML = '<div class="card"><p>No matching traditions found. Try clearing your filter or search.</p></div>';
+                return;
+            }
+
+            cardsGrid.innerHTML = filtered.map(item => `
+                <article class="card">
+                    <span class="badge">${item.theme}</span>
+                    <h2>${item.name}</h2>
+                    <p>${item.summary}</p>
+                    <p style="margin-bottom:0; color: var(--muted);"><strong>Common Practices:</strong> ${item.practice}</p>
+                </article>
+            `).join("");
+        }
+
+        function renderQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById("quizPrompt").textContent = q.question;
+            document.getElementById("quizFeedback").textContent = "";
+
+            const optionsContainer = document.getElementById("quizOptions");
+            optionsContainer.innerHTML = "";
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.style.textAlign = "left";
+                btn.textContent = opt;
+                btn.addEventListener("click", () => handleAnswer(idx));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function showQuizComplete() {
+            document.getElementById("quizPrompt").textContent =
+                "Congratulations! Score: " + score + "/" + quizQuestions.length;
+            document.getElementById("quizFeedback").textContent = "";
+
+            const optionsContainer = document.getElementById("quizOptions");
+            optionsContainer.innerHTML = "";
+
+            const replayButton = document.createElement("button");
+            replayButton.type = "button";
+            replayButton.textContent = "Replay Quiz";
+            replayButton.addEventListener("click", () => {
+                currentQuestionIndex = 0;
+                score = 0;
+                answered = 0;
+                document.getElementById("scoreDisplay").textContent = score;
+                document.getElementById("totalAnswered").textContent = answered;
+                renderQuestion();
+            });
+            optionsContainer.appendChild(replayButton);
+        }
+
+        function handleAnswer(selectedIdx) {
+            const q = quizQuestions[currentQuestionIndex];
+            const feedback = document.getElementById("quizFeedback");
+            answered += 1;
+            document.querySelectorAll("#quizOptions button").forEach(button => {
+                button.disabled = true;
+            });
+
+            if (selectedIdx === q.correct) {
+                score += 1;
+                feedback.textContent = "Correct! " + q.explanation;
+            } else {
+                feedback.textContent = "Not quite. " + q.explanation;
+            }
+
+            document.getElementById("scoreDisplay").textContent = score;
+            document.getElementById("totalAnswered").textContent = answered;
+
+            setTimeout(() => {
+                currentQuestionIndex += 1;
+                if (currentQuestionIndex === quizQuestions.length) {
+                    showQuizComplete();
+                } else {
+                    renderQuestion();
+                }
+            }, 4500);
+        }
+
+        document.querySelectorAll("#themeButtons button").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#themeButtons button").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeTheme = btn.dataset.theme;
+                renderCards();
+            });
+        });
+
+        searchInput.addEventListener("input", renderCards);
+
+        renderCards();
+        renderQuestion();
+    </script>
+</body>
+</html>
